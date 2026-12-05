@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% set active_page = 'statistics' %}
+{% set page_css = 'statistics.css' %}
+
+{% block title %}الإحصائيات — مخطط الدراسة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📊 الإحصائيات</h1>
+    <p>نظرة شاملة على وقتك الدراسي وجلساتك.</p>
+</div>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-icon">⏱️</span>
+        <span class="stat-value">{{ total_hours }}</span>
+        <span class="stat-label">إجمالي ساعات الدراسة ({{ total_text }})</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value">{{ sessions_count }}</span>
+        <span class="stat-label">إجمالي جلسات الدراسة</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon">📈</span>
+        <span class="stat-value">{{ avg_text }}</span>
+        <span class="stat-label">متوسط مدة الجلسة</span>
+    </div>
+</section>
+
+<section class="card">
+    <h2>ساعات الدراسة لكل مادة</h2>
+    {% if per_subject|length == 0 %}
+        <div class="empty-state">
+            <p>لا توجد مواد بعد، أضف مواد وابدأ جلسات دراسة لعرض الرسم البياني.</p>
+        </div>
+    {% else %}
+        <div class="chart">
+            {% for row in per_subject %}
+            {% set pct = (row.minutes / max_minutes * 100)|round(0)|int if max_minutes > 0 else 0 %}
+            <div class="chart-row">
+                <span class="chart-label">{{ row.name }}</span>
+                <div class="chart-track">
+                    <div class="chart-bar" style="width: {{ pct }}%">
+                        {% if row.minutes > 0 %}<span class="chart-value">{{ row.minutes }} د</span>{% endif %}
+                    </div>
+                </div>
+                <span class="chart-total">
+                    {% if row.minutes > 0 %}
+                        {{ (row.minutes // 60) }} س و {{ row.minutes % 60 }} د
+                    {% else %}
+                        لا توجد جلسات
+                    {% endif %}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="chart-legend">
+            <span class="legend-dot dot-blue"></span> مدة الدراسة لكل مادة (بالنسبة للأعلى)
+        </div>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h2>نشاط آخر 7 أيام</h2>
+    <div class="week-chart">
+        {% for day in week %}
+        {% set pct = (day.minutes / week_max * 100)|round(0)|int if week_max > 0 else 0 %}
+        <div class="week-col" title="{{ day.date }}: {{ day.minutes }} دقيقة">
+            <div class="week-bar-area">
+                <div class="week-bar" style="height: {{ [pct, 4] | max }}%"></div>
+            </div>
+            <span class="week-minutes">{{ day.minutes }} د</span>
+            <span class="week-label">{{ day.weekday }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>سجل جلسات الدراسة <span class="count-badge">{{ sessions_count }}</span></h2>
+    {% if sessions|length == 0 %}
+        <div class="empty-state">
+            <span class="empty-icon">🗒️</span>
+            <p>لا توجد جلسات دراسة محفوظة بعد.</p>
+            <a href="{{ url_for('study') }}" class="btn btn-primary">ابدأ أول جلسة</a>
+        </div>
+    {% else %}
+        <div class="table-wrap">
+            <table class="sessions-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>المادة</th>
+                        <th>المدة</th>
+                        <th>التاريخ</th>
+                        <th>وقت التسجيل</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in sessions %}
+                    <tr>
+                        <td>{{ sessions|length - loop.index0 }}</td>
+                        <td>{{ s.subject_name }}</td>
+                        <td>{{ s.minutes }} دقيقة</td>
+                        <td>{{ s.study_date }}</td>
+                        <td>{{ s.created_at[:16] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

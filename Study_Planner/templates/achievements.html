@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set active_page = 'achievements' %}
+{% set page_css = 'achievements.css' %}
+
+{% block title %}الإنجازات — مخطط الدراسة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>🏆 الإنجازات</h1>
+    <p>حدد هدفك اليومي، وتابع نسبة إنجازك، واجمع الشارات.</p>
+</div>
+
+<div class="ach-layout">
+    <section class="card">
+        <h2>الهدف اليومي</h2>
+        <p class="current-goal">
+            {% if data.goal_minutes %}
+                هدفك الحالي: <strong>{{ (data.goal_minutes // 60) }} ساعة و {{ data.goal_minutes % 60 }} دقيقة</strong>
+            {% else %}
+                لم تحدد هدفاً يومياً بعد.
+            {% endif %}
+        </p>
+        <form method="POST" action="{{ url_for('achievements') }}" class="goal-form">
+            <label for="goal_minutes">هدف اليوم (بالدقائق)</label>
+            <div class="form-row">
+                <input type="number" id="goal_minutes" name="goal_minutes" min="1" max="1440"
+                       value="{{ data.goal_minutes if data.goal_minutes else 60 }}" required>
+                <button type="submit" class="btn btn-primary">حفظ الهدف</button>
+            </div>
+            <small class="field-hint">من 1 إلى 1440 دقيقة (24 ساعة).</small>
+        </form>
+        {% if data.goal_minutes %}
+        <form method="POST" action="{{ url_for('achievements') }}" onsubmit="return confirm('هل تريد حذف الهدف اليومي؟');">
+            <input type="hidden" name="action" value="reset">
+            <button type="submit" class="btn btn-sm btn-danger">حذف الهدف</button>
+        </form>
+        {% endif %}
+    </section>
+
+    <section class="card progress-card">
+        <h2>إنجاز اليوم</h2>
+        <div class="progress-circle" style="--pct: {{ data.percent }}">
+            <span class="progress-number">{{ data.percent }}%</span>
+        </div>
+        <p class="today-minutes">درست اليوم: {{ (data.today_minutes // 60) }} ساعة و {{ data.today_minutes % 60 }} دقيقة</p>
+        <p class="motivation">{{ data.message }}</p>
+    </section>
+</div>
+
+<section class="card">
+    <h2>نشاط آخر 7 أيام</h2>
+    <div class="week-chart">
+        {% for day in week %}
+        {% set max_m = week|map(attribute='minutes')|max %}
+        {% set pct = (day.minutes / max_m * 100)|round(0)|int if max_m > 0 else 0 %}
+        <div class="week-col" title="{{ day.date }}: {{ day.minutes }} دقيقة">
+            <div class="week-bar-area">
+                <div class="week-bar" style="height: {{ [pct, 4] | max }}%"></div>
+            </div>
+            <span class="week-minutes">{{ day.minutes }} د</span>
+            <span class="week-label">{{ day.weekday }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="card">
+    <h2>الشارات <span class="count-badge">{{ data.badges|length }}</span></h2>
+    {% if data.badges|length == 0 %}
+        <div class="empty-state">
+            <span class="empty-icon">🎖️</span>
+            <p>لم تحصل على أي شارة بعد. ابدأ جلسة دراسة لتحصل على شارتك الأولى!</p>
+            <a href="{{ url_for('study') }}" class="btn btn-primary">ابدأ جلسة دراسة</a>
+        </div>
+    {% else %}
+        <div class="badges-grid">
+            {% for b in data.badges %}
+            <div class="badge-card">
+                <span class="badge-icon">{{ b.icon }}</span>
+                <span class="badge-name">{{ b.name }}</span>
+                <span class="badge-desc">{{ b.desc }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

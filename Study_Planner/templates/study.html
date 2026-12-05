@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set active_page = 'study' %}
+{% set page_css = 'study.css' %}
+
+{% block title %}جلسة دراسة — مخطط الدراسة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>⏰ جلسة دراسة</h1>
+    <p>اختر المادة، حدد المدة، ثم شغّل المؤقت التنازلي واحفظ وقتك الفعلي.</p>
+</div>
+
+{% if subjects|length == 0 %}
+<section class="card empty-state">
+    <span class="empty-icon">🗂️</span>
+    <p>لا يمكنك بدء جلسة دراسة قبل إضافة مادة واحدة على الأقل.</p>
+    <a href="{{ url_for('subjects') }}" class="btn btn-primary">إضافة مادة الآن</a>
+</section>
+{% else %}
+<div class="study-layout">
+    <section class="card">
+        <h2>إعداد الجلسة</h2>
+        <form id="setupForm" method="POST" action="{{ url_for('study') }}">
+            <label for="subject_id">المادة</label>
+            <select id="subject_id" name="subject_id" required>
+                <option value="">— اختر المادة —</option>
+                {% for subject in subjects %}
+                <option value="{{ subject.id }}" {% if request.form.get('subject_id')|string == subject.id|string %}selected{% endif %}>{{ subject.name }}</option>
+                {% endfor %}
+            </select>
+
+            <label>مدة الدراسة المخططة</label>
+            <div class="duration-row">
+                <div class="duration-field">
+                    <input type="number" id="hours" name="hours" min="0" max="24" value="0" required>
+                    <span>ساعة</span>
+                </div>
+                <div class="duration-field">
+                    <input type="number" id="minutes" name="minutes" min="0" max="59" value="25" required>
+                    <span>دقيقة</span>
+                </div>
+            </div>
+
+            <label for="actual_minutes">المدة الفعلية للدراسة (دقيقة)</label>
+            <input type="number" id="actual_minutes" name="actual_minutes" min="0" max="1440"
+                   placeholder="اتركها فارغة لتُحسب من المدة المخططة">
+            <small class="field-hint">سيتم تعبئتها تلقائياً عند إنهاء المؤقت، ويمكنك تعديلها.</small>
+
+            <button type="submit" class="btn btn-primary btn-block">💾 حفظ الجلسة</button>
+        </form>
+    </section>
+
+    <section class="card timer-card">
+        <h2>المؤقت التنازلي</h2>
+        <p class="timer-subject" id="timerSubject">لم تختر مادة بعد</p>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <div class="timer-status" id="timerStatus">جاهز للبدء</div>
+
+        <div class="timer-controls">
+            <button type="button" class="btn btn-blue" id="btnStart">▶ ابدأ</button>
+            <button type="button" class="btn btn-gold" id="btnPause" disabled>⏸ إيقاف مؤقت</button>
+            <button type="button" class="btn btn-blue" id="btnResume" disabled>⏵ استئناف</button>
+            <button type="button" class="btn btn-danger" id="btnFinish" disabled>✔ إنهاء وحفظ</button>
+        </div>
+
+        <div class="quick-presets">
+            <span>مدد سريعة:</span>
+            <button type="button" class="preset" data-minutes="15">15 د</button>
+            <button type="button" class="preset" data-minutes="25">25 د</button>
+            <button type="button" class="preset" data-minutes="45">45 د</button>
+            <button type="button" class="preset" data-minutes="60">60 د</button>
+        </div>
+        <p class="timer-note">عند الإنهاء تُعبّأ المدة الفعلية في النموذج تلقائياً، ثم اضغط «حفظ الجلسة».</p>
+    </section>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>window.STUDY_HAS_SUBJECTS = {{ 'true' if subjects|length > 0 else 'false' }};</script>
+<script src="{{ url_for('static', filename='js/study.js') }}"></script>
+{% endblock %}

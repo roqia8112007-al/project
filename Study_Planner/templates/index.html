@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% set active_page = 'home' %}
+{% set page_css = 'home.css' %}
+
+{% block title %}الرئيسية — مخطط الدراسة{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>أهلاً بك في <span class="highlight">مخطط الدراسة</span></h1>
+        <p class="lead">
+            نظّم وقتك الدراسي بذكاء: سجّل موادك، ابدأ جلسات دراسة بمؤقت تنازلي،
+            وتابع إنجازك بإحصائيات واضحة وشارات تحفيزية. كل بياناتك محفوظة تلقائياً
+            وتبقى موجودة حتى بعد إغلاق الموقع.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('study') }}" class="btn btn-primary">ابدأ جلسة دراسة</a>
+            <a href="{{ url_for('subjects') }}" class="btn btn-outline">إدارة المواد</a>
+        </div>
+    </div>
+    <div class="hero-card">
+        <div class="hero-card-icon">🎯</div>
+        {% if goal %}
+            <p class="hero-card-label">هدفك اليومي</p>
+            <p class="hero-card-value">{{ goal_text }}</p>
+            <p class="hero-card-sub">درست اليوم {{ (today_minutes // 60) }} ساعة و {{ today_minutes % 60 }} دقيقة</p>
+        {% else %}
+            <p class="hero-card-label">لم تحدد هدفاً يومياً بعد</p>
+            <p class="hero-card-value">حدد هدفك الآن</p>
+            <a href="{{ url_for('achievements') }}" class="btn btn-gold btn-sm">تحديد الهدف</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-icon">⏱️</span>
+        <span class="stat-value">{{ total_text }}</span>
+        <span class="stat-label">إجمالي ساعات الدراسة</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon">📖</span>
+        <span class="stat-value">{{ subjects_count }}</span>
+        <span class="stat-label">عدد المواد</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value">{{ sessions_count }}</span>
+        <span class="stat-label">عدد جلسات الدراسة</span>
+    </div>
+</section>
+
+<section class="home-features">
+    <h2>ماذا يمكنك أن تفعل؟</h2>
+    <div class="features-grid">
+        <div class="feature-card">
+            <span class="feature-icon">📚</span>
+            <h3>إدارة المواد</h3>
+            <p>أضف موادك الدراسية واحذف ما لم تعد بحاجته، واختر مادة للبدء بالدراسة.</p>
+            <a href="{{ url_for('subjects') }}">اذهب إلى المواد ←</a>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">⏰</span>
+            <h3>جلسة دراسة</h3>
+            <p>حدد المدة، شغّل المؤقت التنازلي مع إمكانية الإيقاف المؤقت والاستئناف، ثم احفظ وقتك الفعلي.</p>
+            <a href="{{ url_for('study') }}">اذهب إلى الجلسات ←</a>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">📊</span>
+            <h3>الإحصائيات</h3>
+            <p>شاهد إجمالي ساعاتك، سجل جلساتك، ورسم بياني بسيط لساعات كل مادة.</p>
+            <a href="{{ url_for('statistics') }}">اذهب إلى الإحصائيات ←</a>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">🏆</span>
+            <h3>الإنجازات</h3>
+            <p>حدد هدفاً يومياً، تابع نسبة إنجازك، واحصل على رسائل تحفيزية وشارات.</p>
+            <a href="{{ url_for('achievements') }}">اذهب إلى الإنجازات ←</a>
+        </div>
+    </div>
+</section>
+
+{% if subjects_count == 0 %}
+<section class="empty-hint">
+    <p>💡 ابدأ بإضافة أول مادة دراسية من <a href="{{ url_for('subjects') }}">صفحة المواد</a>.</p>
+</section>
+{% endif %}
+{% endblock %}

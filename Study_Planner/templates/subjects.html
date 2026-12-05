@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set active_page = 'subjects' %}
+{% set page_css = 'subjects.css' %}
+
+{% block title %}المواد — مخطط الدراسة{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📚 المواد الدراسية</h1>
+    <p>أضف موادك، وتتبعها، واختر مادة لبدء الدراسة.</p>
+</div>
+
+<section class="card">
+    <h2>إضافة مادة جديدة</h2>
+    <form method="POST" action="{{ url_for('subjects') }}" class="subject-form">
+        <label for="name">اسم المادة</label>
+        <div class="form-row">
+            <input type="text" id="name" name="name" maxlength="60" required
+                   placeholder="مثال: الرياضيات">
+            <button type="submit" class="btn btn-primary">إضافة المادة</button>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <h2>قائمة المواد <span class="count-badge">{{ subjects|length }}</span></h2>
+
+    {% if subjects|length == 0 %}
+        <div class="empty-state">
+            <span class="empty-icon">🗂️</span>
+            <p>لا توجد مواد بعد. أضف أول مادة من النموذج أعلاه.</p>
+        </div>
+    {% else %}
+        <div class="subjects-grid">
+            {% for subject in subjects %}
+            <div class="subject-card">
+                <div class="subject-info">
+                    <span class="subject-icon">📘</span>
+                    <span class="subject-name">{{ subject.name }}</span>
+                </div>
+                <div class="subject-actions">
+                    <a href="{{ url_for('study', subject_id=subject.id) }}" class="btn btn-sm btn-blue">▶ ابدأ الدراسة</a>
+                    <form method="POST" action="{{ url_for('delete_subject', subject_id=subject.id) }}"
+                          class="inline-form"
+                          onsubmit="return confirm('هل أنت متأكد من حذف المادة «{{ subject.name }}» وكل جلساتها؟');">
+                        <button type="submit" class="btn btn-sm btn-danger">🗑 حذف</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

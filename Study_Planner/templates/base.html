@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}مخطط الدراسة{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/' + page_css) }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{{ url_for('index') }}" class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">مخطط الدراسة</span>
+            </a>
+            <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+            <nav class="main-nav" id="mainNav">
+                <a href="{{ url_for('index') }}" class="{{ 'active' if active_page == 'home' else '' }}">الرئيسية</a>
+                <a href="{{ url_for('subjects') }}" class="{{ 'active' if active_page == 'subjects' else '' }}">المواد</a>
+                <a href="{{ url_for('study') }}" class="{{ 'active' if active_page == 'study' else '' }}">جلسة دراسة</a>
+                <a href="{{ url_for('statistics') }}" class="{{ 'active' if active_page == 'statistics' else '' }}">الإحصائيات</a>
+                <a href="{{ url_for('achievements') }}" class="{{ 'active' if active_page == 'achievements' else '' }}">الإنجازات</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% if get_flashed_messages(with_categories=true) %}
+            <div class="flash-area">
+            {% for category, message in get_flashed_messages(with_categories=true) %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>مخطط الدراسة — نظّم وقتك، حقق أهدافك</p>
+        </div>
+    </footer>
+
+    <script>
+        // قائمة الجوال
+        document.getElementById('menuToggle').addEventListener('click', function () {
+            document.getElementById('mainNav').classList.toggle('open');
+        });
+        document.querySelectorAll('.main-nav a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                document.getElementById('mainNav').classList.remove('open');
+            });
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
